@@ -112,7 +112,7 @@ provide a staging connection.
 | [seed-site](skills/seed-site/SKILL.md)                                   | Prepare a site's ISA-95 topology                                                      |
 | [seed-connect-tags](skills/seed-connect-tags/SKILL.md)                   | Prepare equipment tags and Connect acquisitions                                       |
 | [fix-tag](skills/fix-tag/SKILL.md)                                       | Correct a specific tag or acquisition                                                 |
-| [link-gateway](skills/link-gateway/SKILL.md)                             | Link an existing data source to an existing gateway                                   |
+| [link-gateway](skills/link-gateway/SKILL.md)                             | Link an existing data source to an acquisition module                                 |
 | [link-plc-data-source](skills/link-plc-data-source/SKILL.md)             | Link a Modbus TCP or OPC-UA data source to a PLC                                      |
 | [interact-guide](skills/interact-guide/SKILL.md)                         | Explain points, channels, polarity and scaling without changing Atlas                 |
 | [configure-plc](skills/configure-plc/SKILL.md)                           | Prepare an existing PLC and explicitly select its version                             |
@@ -120,7 +120,7 @@ provide a staging connection.
 | [import-register-map](skills/import-register-map/SKILL.md)               | Turn a register table into confirmed points and channels                              |
 | [configure-conditions](skills/configure-conditions/SKILL.md)             | Prepare equipment interlocks and permissives (CI/CP)                                  |
 | [configure-workunit-program](skills/configure-workunit-program/SKILL.md) | Edit Work Unit conduct, Grafcet and phase CI/CP when the required tools are available |
-| [open-page](skills/open-page/SKILL.md)                                   | Find the Atlas page for a site, source, gateway, tag, PLC or condition                |
+| [open-page](skills/open-page/SKILL.md)                                   | Find an Atlas page for a site, source, acquisition module, tag, PLC or condition      |
 
 Skills discover the tools actually exposed by your connector. A missing tool
 blocks the step that requires it; installing a skill does not add capabilities

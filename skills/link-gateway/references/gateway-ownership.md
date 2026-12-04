@@ -1,16 +1,14 @@
-# Gateway ownership
+# Acquisition module ownership
 
-The gateway device is administered exclusively by `platform_admin`: creation,
-deletion, renaming and MQTT identity. Tenants can read the site's gateways and
-choose which existing data sources they collect. Linking a source is collection
-configuration; it does not grant administration of the device.
+The acquisition module holds the site's Connect collection links.
+A `platform_admin` manages the module's lifecycle and measurement MQTT client ID.
+Tenants can list their site's modules and choose which existing data sources they collect.
 
-A site has no default gateway. A platform administrator must provision one
-before it can collect. Newly created sources are associated with all the site's
-gateways, and a newly created gateway receives the site's existing sources;
-the tenant may refine collection links afterwards.
+When a source is created, Atlas attempts to link it to every acquisition module
+on the site. A source can still be created if a link fails. Creating a module
+associates it with the site's existing sources. Tenants can refine those links
+afterwards. An additive link preserves the module's other sources.
+A Connect release applies the resulting collection configuration.
 
-An additive link preserves the gateway's other sources. Its recorded association
-does not prove active collection: that requires a subsequent Connect release.
-This bundled explanation follows Notom's adopted gateway ownership decision
-(ADR-040); reading the repository is not needed to follow the skill.
+The site's transport gateway carries configuration updates. It is a separate
+resource from the acquisition module, which owns the data source links.

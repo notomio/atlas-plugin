@@ -1,6 +1,6 @@
 ---
 name: open-page
-description: Use when the user asks to open, show, or share an Atlas page for a site, area, work center, work unit or its conduct, equipment, PLC, data source, gateway, Connect tag/acquisition, Interact point/channel, or initial/permanent condition (CI/CP). Read-only navigation through the connected Atlas MCP, including "ouvre la CI de la pompe", "montre cette gateway", and "donne-moi le lien du tag".
+description: Use when the user asks to open, show, or share an Atlas page for a site, area, work center, work unit or its conduct, equipment, PLC, data source, acquisition module, Connect tag/acquisition, Interact point/channel, or initial/permanent condition (CI/CP). Read-only navigation through the connected Atlas MCP, including "ouvre la CI de la pompe", "montre ce module d’acquisition", and "donne-moi le lien du tag".
 ---
 
 # Open the right Atlas page
@@ -24,10 +24,11 @@ session when it already establishes both. Otherwise:
   ask the user to choose. Do not use the first result silently.
 - For a PLC, use `atlas_interact_plc_list` for the verified site. Select the PLC
   the user named; ask if multiple match.
-- For a data source or gateway, use `atlas_search` with
+- For a data source or acquisition module, use `atlas_search` with
   `types: ["datasource", "gateway"]`. In `results`, verify `type`, `id` and
-  `siteId`; use `target` for navigation. `atlas_gateway_list` can disambiguate
-  gateways on a known site. Ask the user to choose when several match.
+  `siteId` and use `target` for navigation. The search type `gateway` identifies
+  acquisition modules in Connect. `atlas_acquisition_module_list` can
+  disambiguate modules on a known site. Ask the user to choose when several match.
 - For a Connect tag, use `atlas_search` with `types: ["tag"]`. Its result's
   `id` is the tag id and `identifier` is its physical ID. Its `target` is the
   equipment parent, or otherwise the work-unit parent, not the tag itself;
@@ -58,9 +59,27 @@ say what could not be resolved. Do not assemble a link from an unverified id.
 
 ## Build the link
 
-Use the app origin corresponding to the selected connector, as documented in
-the plugin [README](../../README.md#connecter-atlas-par-oauth). Never use the
-MCP/API origin as a web-app origin and never switch environments to make a link.
+Resolve the selected connector's confirmed MCP endpoint or environment from
+current connector metadata or explicit conversation context, then use this map:
+
+| Confirmed MCP endpoint                           | Web-app origin                 |
+| ------------------------------------------------ | ------------------------------ |
+| `https://app-api.notom.io/mcp` (production)      | `https://app.notom.io`         |
+| `https://app-api.staging.notom.io/mcp` (staging) | `https://app.staging.notom.io` |
+
+These are known environment mappings, not a list of available connections.
+The public Atlas package configures production only. Use only the connector
+actually loaded and confirmed for this session; do not infer its environment
+from an MCP tool-name prefix. A known mapping never enables another connector.
+
+If the endpoint or environment is unknown, contradictory, or outside this map,
+ask: "Which Atlas MCP endpoint or environment is selected, and what is its
+verified web-app origin?" Wait for confirmation before building a link. Never
+guess an origin, use the MCP/API origin as the web-app origin, or switch
+environments to make a link.
+
+The plugin [README](../../README.md#connecter-atlas-par-oauth) provides additional
+context; reading it locally is not required to choose an origin from this map.
 For an equipment without an indicated product surface, use the current
 conversation's Connect or Interact context. If neither is clear, ask which
 surface the user wants.
@@ -68,7 +87,7 @@ surface the user wants.
 - Site or ISA-95 node in the topology editor:
   `/sites/<siteId>/editor` with `?selectedNode=<type>:<id>` for a node.
   The site's own page needs no `selectedNode`.
-- Connect equipment, data source or gateway:
+- Connect equipment, data source or acquisition module:
   `/connect?siteId=<siteId>&selectedNode=<type>:<id>`.
 - Interact PLC, equipment or data source:
   `/interact?siteId=<siteId>&selectedNode=<type>:<id>`.
