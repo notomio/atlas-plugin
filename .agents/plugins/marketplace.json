@@ -2,7 +2,7 @@
   "name": "atlas-public",
   "plugins": [
     {
-      "name": "atlas",
+      "name": "notom",
       "source": {
         "source": "local",
         "path": "./"
@@ -10,6 +10,14 @@
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
+      },
+      "interface": {
+        "displayName": "Notom",
+        "shortDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
+        "longDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
+        "developerName": "Notom",
+        "category": "Other",
+        "websiteURL": "https://github.com/notomio/atlas-plugin"
       }
     }
   ]

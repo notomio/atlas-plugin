@@ -1,6 +1,6 @@
 {
-  "name": "atlas",
-  "version": "0.7.0",
+  "name": "notom",
+  "version": "0.7.1",
   "description": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
   "author": {
     "name": "Notom"
@@ -8,6 +8,7 @@
   "repository": "https://github.com/notomio/atlas-plugin",
   "homepage": "https://github.com/notomio/atlas-plugin",
   "license": "MIT",
+  "displayName": "Notom",
   "skills": "./skills/",
   "privacyPolicyUrl": "https://www.notom.io/privacy-policy"
 }

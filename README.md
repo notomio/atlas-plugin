@@ -1,6 +1,6 @@
-# Atlas for Claude and Codex
+# Notom for Claude and Codex
 
-Atlas brings twelve skills for site topology, Connect signals and Interact
+Notom brings twelve skills for site topology, Connect signals and Interact
 configuration to your assistant. The skills use the remote Atlas service to read
 your existing configuration, prepare changes and check the saved result. They
 also find the relevant pages in Atlas.
@@ -15,8 +15,8 @@ roles.
 The Claude directory listing requires a separate review and publication. A
 release in this repository does not mean that the listing is live.
 
-When Atlas is available in Claude's plugin directory, open the plugin browser,
-find **Atlas** by **Notom**, and install it. Start a new conversation in **Chat**
+When Notom is available in Claude's plugin directory, open the plugin browser,
+find **Notom** by **Notom**, and install it. Start a new conversation in **Chat**
 and check that the skills below are available. Complete the `atlas-prod`
 connection when prompted. If your organization manages plugins, its
 administrator may need to make the plugin and connector available first.
@@ -27,7 +27,7 @@ does not establish compatibility with Desktop Chat.
 
 ## Install in Codex
 
-This repository supplies the `atlas-public` marketplace with one plugin, `atlas`.
+This repository supplies the `atlas-public` marketplace with one plugin, `notom` (displayed as **Notom**).
 Installing from this marketplace does not depend on an OpenAI directory listing.
 
 ### Codex application
@@ -40,7 +40,7 @@ codex plugin marketplace add notomio/atlas-plugin --ref main
 ```
 
 Restart the desktop app. Open the Plugins Directory, choose **atlas-public**,
-and install **atlas**. Complete the Atlas connection and start a new chat.
+and install **Notom** (`notom`). Complete the Atlas connection and start a new chat.
 Check the skills and perform the read-only connection check below in the
 application itself.
 
@@ -55,11 +55,11 @@ Register the source, install the plugin, then start a new session:
 
 ```sh
 codex plugin marketplace add notomio/atlas-plugin --ref main
-codex plugin add atlas@atlas-public
+codex plugin add notom@atlas-public
 codex
 ```
 
-In the session, open `/plugins`, confirm Atlas is installed, and complete the
+In the session, open `/plugins`, confirm Notom is installed, and complete the
 `atlas-prod` OAuth connection. Check skill discovery and the read-only operation
 below separately from the application. The command syntax was checked with
 Codex CLI `0.166.0`; that check alone is not an Atlas client acceptance test.
@@ -75,8 +75,43 @@ codex plugin marketplace upgrade atlas-public
 Restart the application and open a new CLI session. Check the effective Atlas
 version, skill files and `atlas-prod` connection in each client. If the client
 still shows the older version, use its plugin controls to refresh or reinstall
-Atlas from `atlas-public`, then repeat those checks. A refreshed marketplace
+Notom from `atlas-public`, then repeat those checks. A refreshed marketplace
 snapshot alone does not prove that a running session has loaded the update.
+
+### Move from public Atlas 0.7.0 to Notom
+
+The public plugin identifier changes from `atlas` to `notom` starting at 0.7.1.
+The product remains Atlas. Use the same repository, `atlas-public` marketplace
+and `atlas-prod` endpoint. Claude and Codex use the same shared skill files.
+A marketplace refresh alone does not rename an installed plugin.
+
+After the Notom release is available, refresh `atlas-public` and install
+`notom@atlas-public` explicitly in Codex CLI, or select **Notom** from that
+source in the application. In Claude Desktop, use the directory entry or
+supported personal installation flow for the new public package. Before using
+Notom in a new conversation, disable the old **public** Atlas installation
+to avoid loading both copies. In Claude Desktop, use its plugin controls.
+In Codex, a marketplace refresh can hide Atlas from the plugin list while its
+cached skills remain enabled. In the **active Codex config.toml**, update the
+existing section for the old public plugin (do not duplicate the TOML table):
+
+```toml
+[plugins."atlas@atlas-public"]
+enabled = false
+```
+
+Keep other settings and the old cache until the new version is verified. Do
+not change `atlas@notom`, the separate private channel. Restart the application
+and open a fresh CLI session; verify that skills load from `notom@atlas-public`
+and that the old public `atlas:…` skills are absent. An empty old catalogue entry
+or a refreshed marketplace alone does not establish that the cache is disabled.
+
+Check the effective name/version, skill attribution and production connection
+in each client. Skill namespaces may change from `atlas:…` to `notom:…` where
+the client uses the plugin identifier; the shared skill names do not change.
+OAuth state is not assumed to transfer: complete any new login or consent
+manually. Do not copy tokens or reuse object identifiers across identities.
+Git migration and manifest validation do not establish this application flow.
 
 ## Connecter Atlas par OAuth
 
