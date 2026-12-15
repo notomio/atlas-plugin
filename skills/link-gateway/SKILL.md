@@ -11,7 +11,7 @@ Atlas attempts to link new Connect data sources to every acquisition module on t
 
 1. Resolve the site with `atlas_isa95_list_sites` if the user only gave its name.
 2. Call `atlas_acquisition_module_list` with `siteId`. If `modules` is empty, explain that a platform admin must create a module on that site. If several modules match, ask the user to choose before writing.
-3. Verify the existing Connect data source ID and its site. Use [seed-connect-tags](../seed-connect-tags/SKILL.md) for a source that needs to be created or reconciled first.
+3. Verify the existing Connect data source ID and its site. Use [seed-connect-tags](../seed-connect-tags/SKILL.md) for a source that needs to be created or updated first.
 4. Call `atlas_acquisition_module_link_data_source` with `siteId`, `moduleId` and `dataSourceId`. Pass the selected module's `id` as `moduleId`. The server adds the source atomically and preserves existing links. For an existing link it returns `alreadyLinked: true`.
 5. Report `alreadyLinked` and the returned `dataSourceIds`. The link updates collection configuration. Active collection requires a subsequent Connect release.
 

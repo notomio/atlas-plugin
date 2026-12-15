@@ -1,7 +1,7 @@
 # Notom for Claude and Codex
 
-Notom brings twelve skills for site topology, Connect signals and Interact
-configuration to your assistant. The skills use the remote Atlas service to read
+Notom brings fourteen skills for production analysis, site topology, Connect signals
+and Interact configuration to your assistant. The skills use the remote Atlas service to read
 your existing configuration, prepare changes and check the saved result. They
 also find the relevant pages in Atlas.
 
@@ -147,6 +147,8 @@ provide a staging connection.
 | [seed-site](skills/seed-site/SKILL.md)                                   | Prepare a site's ISA-95 topology                                                      |
 | [seed-connect-tags](skills/seed-connect-tags/SKILL.md)                   | Prepare equipment tags and Connect acquisitions                                       |
 | [fix-tag](skills/fix-tag/SKILL.md)                                       | Correct a specific tag or acquisition                                                 |
+| [assign-asset-type](skills/assign-asset-type/SKILL.md)                   | Assign, change or remove the asset type of ISA-95 nodes                               |
+| [analyze-production](skills/analyze-production/SKILL.md)                 | Compare shifts, trace line stops and prepare a one-page production report             |
 | [link-gateway](skills/link-gateway/SKILL.md)                             | Link an existing data source to an acquisition module                                 |
 | [link-plc-data-source](skills/link-plc-data-source/SKILL.md)             | Link a Modbus TCP or OPC-UA data source to a PLC                                      |
 | [interact-guide](skills/interact-guide/SKILL.md)                         | Explain points, channels, polarity and scaling without changing Atlas                 |

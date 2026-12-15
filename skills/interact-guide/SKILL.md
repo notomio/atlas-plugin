@@ -30,13 +30,14 @@ physical confirmation that a motor is running or a valve has moved.
 
 ## Conduite d'une Work Unit
 
-A Work Unit's conduct is one saved document per Work Unit, with a revision:
-its phase state diagram, the links between states, the GRAFCET sequences those
-links carry and the phase CI/CP.
+A Work Unit's saved conduct contains its phase diagram, GRAFCET sequences and
+phase CI/CP. Each read identifies its revision.
 
-- **States**: Ready (`0`), Locked (`-1`) and numbered running states. A
-  **link** moves the phase from one state to another; it carries a
-  **sequence** or stays immediate. The **abort** sequence has priority and the
+- Ready (`0`), Locked (`-1`) and numbered running states are the phase
+  **states**. In the graph read, each ordinary **sequence** has its own UUID
+  and phase number. A **link** joins two nodes, each a state or sequence, and
+  its guard is immediate or conditional. The earlier read shape describes a
+  sequence on its owning link. The **abort** sequence has priority and the
   reserved value `-2`.
 - **GRAFCET** (IEC 60848): numbered **steps** (the initial one is drawn as a
   double square), **actions** that assign commandable UDT fields while the step
@@ -48,27 +49,30 @@ To answer about an actual conduct or one of its sequences, resolve the Work
 Unit with `atlas_search` and `types: ["workUnit"]`. Verify `type`, `id`,
 `siteId`, `identifier` and `target` in `results`, disambiguating with `totals`
 when the list is limited. The input `siteId` favors that site without filtering
-out others. Then read its verified id with `atlas_interact_get_workunit_program`.
+out others. Check the description of `atlas_interact_get_workunit_program`.
+On the graph connector, the first read of a Lot 4 conduct saves its conversion
+and advances its revision. If its format is unknown or Lot 4, obtain the
+user's agreement to that conversion before reading it for an explanation.
+For a saved v2 conduct or the earlier read-only connector, read the verified id directly.
 Explain from the returned rows only:
 `valueText` and `receptivityText` give each action and transition in one
 notation, and a reference written `<id>.FIELD` no longer resolves on the
 conduct's PLC — name its diagnostic rather than guessing the equipment.
-`hasProgram: false` means no conduct is saved. This read never edits the
-conduct; offer its verified Interact page through
+`hasProgram: false` means no conduct is saved. Offer its verified Interact page through
 [open-page](../open-page/SKILL.md). An explicit request to edit the conduct,
 sequences or phase CI/CP goes to
 [configure-workunit-program](../configure-workunit-program/SKILL.md), subject
 to the required tools being exposed; an explanation alone stays read-only.
 
-A host that supports MCP Apps may also show the result as a read-only view: one
-tab for the state diagram, then one per link that carries a sequence, in number
-order, then the abort sequence if defined; transitions and actions carry the
-same `receptivityText` and `valueText`, diagnostics are outlined on the states
-and links and listed in full under the drawing. Links are drawn as right-angle
-routes and the user may pan and zoom. When the user selects a state, link, step
-or transition there, a short description of it reaches you as context: answer
-about that element from the rows. The view never edits the conduct, and its
-absence changes nothing to what the rows tell you.
+In an MCP Apps host, the read-only view starts with the state diagram.
+Each sequence has one numbered tab, including a sequence used by several
+links. The abort tab appears last when defined. With the earlier link-owned
+schema, each ordinary tab identifies the owning link. Actions and transitions
+display the read's `valueText` and `receptivityText`. The diagram highlights
+diagnosed elements and the list below it includes every diagnostic. The user
+can pan, zoom and select an element. Use the selection context and rows to
+answer about it. Selecting a graph sequence or one of its steps identifies
+the same `sequenceId`.
 
 When configuration is requested, use [configure-plc](../configure-plc/SKILL.md)
 for the existing PLC and [configure-equipment](../configure-equipment/SKILL.md)

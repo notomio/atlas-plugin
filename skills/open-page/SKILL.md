@@ -34,10 +34,11 @@ session when it already establishes both. Otherwise:
   equipment parent, or otherwise the work-unit parent, not the tag itself;
   `target: null` means no parent destination. Unattached tags remain searchable.
   For an acquisition, read its verified parent's group through
-  `atlas_connect_get_equipment` or `atlas_connect_get_workunit`. Resolve that
-  parent's exact `identifier` with an ISA-95 search or a scoped read, matching
-  the target's `type` and `id` and the tag's `siteId`, then pass it unchanged as
-  `physicalId`; the tag's identifier is not the parent's. Match the acquisition
+  `atlas_connect_get_group`, with the `groupKind` matching the target's
+  `type`. Resolve that parent's exact `identifier` with an ISA-95 search or a
+  scoped read, matching the target's `type` and `id` and the tag's `siteId`,
+  then pass it unchanged as `physicalId`; the tag's identifier is not the
+  parent's. Match the acquisition
   in the returned tags. Neither entity is itself a canvas node. If the parent
   cannot be established, ask for it rather than guessing.
 - For an Interact point or IO Manager channel, use an already verified source
@@ -59,8 +60,11 @@ say what could not be resolved. Do not assemble a link from an unverified id.
 
 ## Build the link
 
-Resolve the selected connector's confirmed MCP endpoint or environment from
-current connector metadata or explicit conversation context, then use this map:
+When the selected connector's server instructions state its web-app origin
+("This server's Atlas web app is …"), use that origin. When they state none or
+are not visible, resolve the connector's confirmed MCP endpoint or environment
+from current connector metadata or explicit conversation context, then use this
+map:
 
 | Confirmed MCP endpoint                           | Web-app origin                 |
 | ------------------------------------------------ | ------------------------------ |
@@ -72,9 +76,10 @@ The public Atlas package configures production only. Use only the connector
 actually loaded and confirmed for this session; do not infer its environment
 from an MCP tool-name prefix. A known mapping never enables another connector.
 
-If the endpoint or environment is unknown, contradictory, or outside this map,
-ask: "Which Atlas MCP endpoint or environment is selected, and what is its
-verified web-app origin?" Wait for confirmation before building a link. Never
+If the instructions state no origin or are not visible, and the endpoint or
+environment is unknown, contradictory, or outside this map, ask: "Which Atlas
+MCP endpoint or environment is selected, and what is its verified web-app
+origin?" Wait for confirmation before building a link. Never
 guess an origin, use the MCP/API origin as the web-app origin, or switch
 environments to make a link.
 

@@ -16,8 +16,22 @@ Work Unit on that PLC. `commandable` is read from the pinned standard;
 `actionTargetable` also establishes the action's scope and supported type.
 
 Prêt (`0`) and Verrouillé (`-1`) are system states, not editable running states.
-System transitions are not editable. A link carries one sequence or is immediate;
-a sequence owner is `{ kind: "link", linkId }` or `{ kind: "abort" }`. The abort
+System transitions are reserved. In the graph schema, ordinary sequences have
+their own UUID and phase number. A link connects two ordinary sequence or state
+nodes; each end uses its own identity. Its guard is immediate (without
+condition) or conditional. Its `trigger` is `operator` (each supervision order
+is tested once: the link passes if the guard holds at that moment, otherwise the
+order is dropped) or `automatic` (passes without order as soon as the guard
+holds, unless another automatic exit of the same source is passable too: the
+phase then waits). Abort, Reset and loss of permission take precedence over
+both triggers. Exits of a sequence are offered only once its Grafcet ends;
+an operator order sent earlier is dropped. Omitted, it is `operator` from Ready or
+a running state and `automatic` from a sequence; Ready accepts only `operator`.
+An automatic exit without condition must be its source's only exit. `updateLink`
+without `trigger` keeps it unless `from` changes: a chosen trigger is then kept
+if the new source accepts it, otherwise the new source's initial value applies.
+An ordinary Grafcet owner is `{ kind: "sequence", sequenceId }` and the system
+abort owner is `{ kind: "abort" }`. The abort
 is reserved `-2`, has priority, resets other Grafcets and ends in Verrouillé.
 A CP lost while running triggers abort; CI are start permissives, not continuous
 monitoring. These meanings do not authorize runtime commands from this skill.
@@ -30,7 +44,20 @@ wait uses `{ kind: "step_elapsed", durationMs }`. Durations are milliseconds:
 distinguish zero, missing and explicitly incomplete `null`, and clarify units
 before converting a user's duration. No ET divergence or nested sub-Grafcet.
 
+A connected tool exposing the earlier link-owned schema uses the link's
+`{ kind: "link", linkId }` owner. There, deleting a link also deletes its
+Grafcet and deleting its Grafcet makes the link immediate. Check the connected
+schema before proposing deletion or using the graph example below.
+
 ## Use the typed read
+
+Read the graph's `sequences` by `sequenceId`. Each link's `fromKey`,
+`toKey`, `guardKind`, `conditionId` and `trigger` (effective, never absent)
+identify its endpoints, guard and trigger.
+With edit details, join `guardGroups` and `guardClauses` by link and condition
+UUID and 1-based group position. Keep clause positions, junctions, negation,
+operands and both comparison bounds. Replacing a conditional guard requires
+its existing condition UUID and all its groups in order.
 
 Join `actionValues` to `actions` by `actionId`: keep `constantType` and the
 matching `booleanValue`, `numberValue` or exact decimal `stringValue` for
@@ -57,20 +84,20 @@ Retain its diagnostic. `editDetailsIncluded: false` is not an empty program.
 The envelope is `workUnitId`, `plcId`, `expectedRevision`,
 `expectedStandardVersionId`, `changes`. The positive safe revision or null and
 the pin come from reads; null revision creates only if no conduct exists.
-The server initializes version 1 with Prêt and Verrouillé. Reassignment to a
+The server initializes the graph with Prêt and Verrouillé. Reassignment to a
 different same-site PLC revalidates the entire retained document and must be
 part of the reviewed proposal.
 
 Changes use the `operation` discriminator, not JSON paths or endpoint names:
 
-| Target                 | Operations and selection                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Running state / link   | `createState`, `updateState`, `deleteState` by `stateId`; `createLink`, `updateLink`, `deleteLink` by `linkId`                                          |
-| Link or abort sequence | `createSequence`, `updateSequence`, `deleteSequence` by `owner`                                                                                         |
-| Step                   | `createStep` with `owner` and new `stepId`; `updateStep`, `deleteStep` by `stepId`                                                                      |
-| Action                 | `createAction` with `stepId` and new `actionId`; `updateAction`, `deleteAction`, `moveAction` by `actionId`                                             |
-| Transition             | `createTransition` with `stepId` and new `transitionId`; `updateTransition`, `deleteTransition`, `moveTransition` by `transitionId`                     |
-| Phase CI/CP            | `insertPhaseCondition`, `replacePhaseCondition`, `deletePhaseCondition`, `movePhaseCondition` by `conditionKind` and position as required by the schema |
+| Target                    | Operations and selection                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running state / link      | `createState`, `updateState`, `deleteState` by `stateId`; `createLink`, `updateLink`, `deleteLink` by `linkId`                                          |
+| Ordinary or abort Grafcet | `createSequence`, `updateSequence`, `deleteSequence` by `owner`                                                                                         |
+| Step                      | `createStep` with `owner` and new `stepId`; `updateStep`, `deleteStep` by `stepId`                                                                      |
+| Action                    | `createAction` with `stepId` and new `actionId`; `updateAction`, `deleteAction`, `moveAction` by `actionId`                                             |
+| Transition                | `createTransition` with `stepId` and new `transitionId`; `updateTransition`, `deleteTransition`, `moveTransition` by `transitionId`                     |
+| Phase CI/CP               | `insertPhaseCondition`, `replacePhaseCondition`, `deletePhaseCondition`, `movePhaseCondition` by `conditionKind` and position as required by the schema |
 
 Existing identities come from the conduct read. Assign a fresh UUID to each
 new element once, keep it stable in the reviewed batch and its references,
@@ -86,26 +113,28 @@ one-clause replacement of a larger safety group. Positions start at 1 and
 refer to the intermediate list as the batch advances; `toPosition` is the
 final position within that same list. Do not resend the full conduct.
 
-Review deletion effects explicitly: deleting a link removes its sequence;
-deleting a sequence removes its steps/actions/transitions and makes its link
-immediate; deleting a step removes its actions and outgoing transitions and
-can clear the initial step. Other incoming references are not silently
-redirected or deleted: correct/remove their uses explicitly in the same batch
-or accept refusal. Removing abort can leave a non-publishable draft. Deleted
-elements lose their layout; a reconnected link/transition loses its old bends.
-The remaining layout is preserved, without global rearrangement.
+In the graph schema, deleting a link removes its bends. Its endpoint sequences,
+Grafcets and other links remain. To delete a sequence, include all its incident
+links in the same batch. The server checks the final graph, so the sequence
+deletion can come first. Deleting a step removes its actions and outgoing
+transitions and can clear the initial step. Correct its incoming references
+in the same batch. Removing abort can leave a non-publishable draft. A
+reconnected link or transition loses its old bends.
 
 ## Three hypothetical examples
 
-These are change shapes, with symbolic placeholders to replace from current
-reads or new identities. They are not executable JSON and require no local
-script. The surrounding envelope and every field follow the connected schema.
+Apply each change through the connected tool using the envelope above.
 
-**Add a step.** For a link sequence already read, assign a fresh step identity:
+**Add a step.** Replace `<sequence-id>` with the UUID from the read sequence
+row and `<new-step-id>` with one fresh UUID. Include this object in `changes`.
 
-```text
-{ operation: "createStep", owner: { kind: "link", linkId: <read link id> },
-  stepId: <new step id>, label: "Wait for availability" }
+```json
+{
+	"operation": "createStep",
+	"owner": { "kind": "sequence", "sequenceId": "<sequence-id>" },
+	"stepId": "<new-step-id>",
+	"label": "Wait for availability"
+}
 ```
 
 This appends a step without an implicit action, transition or initial-step

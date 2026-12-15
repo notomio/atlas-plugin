@@ -13,8 +13,8 @@
       },
       "interface": {
         "displayName": "Notom",
-        "shortDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
-        "longDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
+        "shortDescription": "Analyze production and downtime, read site topology and prepare Connect and Interact configuration with Atlas.",
+        "longDescription": "Analyze production and downtime, read site topology and prepare Connect and Interact configuration with Atlas.",
         "developerName": "Notom",
         "category": "Other",
         "websiteURL": "https://github.com/notomio/atlas-plugin"

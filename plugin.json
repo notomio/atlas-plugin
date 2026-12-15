@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "notom",
-  "version": "0.7.1",
-  "description": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
+  "version": "0.12.0",
+  "description": "Analyze production and downtime, read site topology and prepare Connect and Interact configuration with Atlas.",
   "author": {
     "name": "Notom"
   },
@@ -13,8 +13,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Notom",
-        "shortDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
-        "longDescription": "Read Atlas site topology and prepare Connect and Interact configuration through guided skills and the Atlas MCP service.",
+        "shortDescription": "Analyze production and downtime, read site topology and prepare Connect and Interact configuration with Atlas.",
+        "longDescription": "Analyze production and downtime, read site topology and prepare Connect and Interact configuration with Atlas.",
         "developerName": "Notom",
         "category": "Other",
         "websiteURL": "https://github.com/notomio/atlas-plugin"
